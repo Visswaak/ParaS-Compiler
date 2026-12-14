@@ -113,15 +113,15 @@ public:
 
     void *ptr = nullptr;
 
-    cudaError_t err = cudaMallocManaged(&ptr, bytes);
+    parasError_t err = parasMallocManaged(&ptr, bytes);
 
-    if (err != cudaSuccess) {
-      std::cerr << "cudaMallocManaged failed:"
-                << " bytes=" << bytes << ", error=" << cudaGetErrorString(err)
+    if (err != parasSuccess) {
+      std::cerr << "parasMallocManaged failed:"
+                << " bytes=" << bytes << ", error=" << parasGetErrorString(err)
                 << ", code=" << static_cast<int>(err) << "\n";
 
-      throw std::runtime_error(std::string("cudaMallocManaged failed: ") +
-                               cudaGetErrorString(err));
+      throw std::runtime_error(std::string("parasMallocManaged failed: ") +
+                               parasGetErrorString(err));
     }
 
     return ptr;
@@ -156,11 +156,11 @@ public:
     }
 
 #if PARAS_GPU_BACKEND
-    cudaError_t err = cudaFree(ptr);
+    parasError_t err = parasFree(ptr);
 
-    if (err != cudaSuccess) {
-      std::cerr << "cudaFree for local memory failed: "
-                << cudaGetErrorString(err) << "\n";
+    if (err != parasSuccess) {
+      std::cerr << "parasFree for local memory failed: "
+                << parasGetErrorString(err) << "\n";
     }
 #else
     std::free(ptr);

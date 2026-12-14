@@ -74,21 +74,21 @@ inline void *usm_backend_alloc(usm::alloc kind, std::size_t bytes,
                                const device &dev) {
 #if PARAS_GPU_BACKEND
   if (dev.is_gpu()) {
-    if (paras_cuda_detail::select_device(dev.get_native_id()) != cudaSuccess)
+    if (paras_cuda_detail::select_device(dev.get_native_id()) != parasSuccess)
       return nullptr;
     void *p = nullptr;
-    cudaError_t err = cudaSuccess;
+    parasError_t err = parasSuccess;
     if (kind == usm::alloc::device)
-      err = cudaMalloc(&p, bytes);
+      err = parasMalloc(&p, bytes);
     else if (kind == usm::alloc::host)
-      err = cudaMallocHost(&p, bytes);
+      err = parasMallocHost(&p, bytes);
     else {
-      err = cudaMallocManaged(&p, bytes);
-      if (err == cudaSuccess)
+      err = parasMallocManaged(&p, bytes);
+      if (err == parasSuccess)
         paras_prepare_shared_allocation(p, bytes, dev.get_native_id());
     }
-    if (err != cudaSuccess) {
-      (void)cudaGetLastError();
+    if (err != parasSuccess) {
+      (void)parasGetLastError();
       return nullptr;
     }
     return p;
@@ -102,11 +102,11 @@ inline void *usm_backend_alloc(usm::alloc kind, std::size_t bytes,
 inline void usm_backend_free(void *base, usm::alloc kind, const device &dev) {
 #if PARAS_GPU_BACKEND
   if (dev.is_gpu()) {
-    (void)cudaDeviceSynchronize();
+    (void)parasDeviceSynchronize();
     if (kind == usm::alloc::host)
-      (void)cudaFreeHost(base);
+      (void)parasFreeHost(base);
     else
-      (void)cudaFree(base);
+      (void)parasFree(base);
     return;
   }
 #endif
